@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - IC's Shop{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    About IC's Shop
+                </h1>
+                <p class="lead mb-4">
+                    Your trusted partner for premium electronics in Ghana. We bring you the latest technology with exceptional service and competitive prices.
+                </p>
+                <div class="d-flex gap-3">
+                    <div class="text-center">
+                        <h3 class="fw-bold mb-0">500+</h3>
+                        <small>Happy Customers</small>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="fw-bold mb-0">1000+</h3>
+                        <small>Products Sold</small>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="fw-bold mb-0">5+</h3>
+                        <small>Years Experience</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <img src="{% static 'img/about-hero.jpg' %}" alt="IC's Shop Team" class="img-fluid rounded shadow" 
+                     onerror="this.style.display='none'">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mission & Vision -->
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-6 mb-5">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-bullseye text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h3 class="card-title text-center mb-4">Our Mission</h3>
+                    <p class="card-text text-muted">
+                        To provide Ghanaians with access to high-quality electronics at affordable prices, 
+                        backed by exceptional customer service and reliable after-sales support. We believe 
+                        everyone deserves access to the latest technology.
+                    </p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Quality products at competitive prices
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Exceptional customer service
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Reliable warranty and support
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Nationwide delivery service
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-5">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-eye text-success" style="font-size: 3rem;"></i>
+                    </div>
+                    <h3 class="card-title text-center mb-4">Our Vision</h3>
+                    <p class="card-text text-muted">
+                        To become Ghana's leading electronics retailer, known for innovation, reliability, 
+                        and customer satisfaction. We aim to bridge the digital divide by making technology 
+                        accessible to all Ghanaians.
+                    </p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-star text-warning me-2"></i>
+                            Leading electronics retailer in Ghana
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-star text-warning me-2"></i>
+                            Innovation in customer service
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-star text-warning me-2"></i>
+                            Technology accessibility for all
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-star text-warning me-2"></i>
+                            Sustainable business practices
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Our Story -->
+<div class="bg-light py-5 mt-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4">
+                <h2 class="fw-bold mb-4">Our Story</h2>
+                <p class="text-muted mb-4">
+                    IC's Shop was founded in 2019 with a simple mission: to make quality electronics 
+                    accessible to Ghanaians at fair prices. What started as a small shop in Accra has 
+                    grown into a trusted name in electronics retail across Ghana.
+                </p>
+                <p class="text-muted mb-4">
+                    We understand the unique needs of the Ghanaian market and have built our business 
+                    around providing personalized service, reliable products, and competitive pricing. 
+                    Our team of experts is always ready to help you find the perfect product for your needs.
+                </p>
+                <p class="text-muted">
+                    Today, we're proud to serve customers across Ghana with a wide range of electronics, 
+                    from smartphones and laptops to home appliances and accessories. Our commitment to 
+                    quality and service remains at the heart of everything we do.
+                </p>
+            </div>
+            <div class="col-lg-6 text-center">
+                <img src="{% static 'img/our-story.jpg' %}" alt="Our Story" class="img-fluid rounded shadow" 
+                     onerror="this.style.display='none'">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Why Choose Us -->
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Why Choose IC's Shop?</h2>
+        <p class="text-muted">We're committed to providing the best shopping experience for our customers</p>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-shield-check text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="card-title">Quality Guarantee</h5>
+                    <p class="card-text text-muted">
+                        All our products are genuine and come with manufacturer warranty. We never compromise on quality.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-truck text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="card-title">Fast Delivery</h5>
+                    <p class="card-text text-muted">
+                        Quick and reliable delivery across Ghana. We deliver to your doorstep within 2-3 business days.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-headset text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="card-title">24/7 Support</h5>
+                    <p class="card-text text-muted">
+                        Our customer support team is always ready to help you with any questions or concerns.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <i class="bi bi-currency-exchange text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="card-title">Best Prices</h5>
+                    <p class="card-text text-muted">
+                        We offer competitive prices on all our products. You won't find better deals elsewhere.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Team Section -->
+<div class="bg-dark text-white py-5 mt-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Meet Our Team</h2>
+            <p class="text-muted">The passionate people behind IC's Shop</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card bg-dark border-light text-center">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="bi bi-person-circle text-primary" style="font-size: 4rem;"></i>
+                        </div>
+                        <h5 class="card-title">Felix Kofi</h5>
+                        <p class="text-muted">Founder & CEO</p>
+                        <p class="card-text small">
+                            Passionate about technology and customer satisfaction. 
+                            Leading IC's Shop to become Ghana's premier electronics retailer.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card bg-dark border-light text-center">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="bi bi-person-circle text-success" style="font-size: 4rem;"></i>
+                        </div>
+                        <h5 class="card-title">Sarah Addo</h5>
+                        <p class="text-muted">Customer Service Manager</p>
+                        <p class="card-text small">
+                            Dedicated to ensuring every customer has an exceptional shopping experience. 
+                            Always ready to help with any questions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card bg-dark border-light text-center">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="bi bi-person-circle text-info" style="font-size: 4rem;"></i>
+                        </div>
+                        <h5 class="card-title">Kwame Mensah</h5>
+                        <p class="text-muted">Technical Support</p>
+                        <p class="card-text small">
+                            Expert in all things tech. Provides technical support and product recommendations 
+                            to help customers make informed decisions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="container mt-5">
+    <div class="card bg-primary text-white text-center">
+        <div class="card-body p-5">
+            <h3 class="fw-bold mb-3">Ready to Shop?</h3>
+            <p class="lead mb-4">
+                Explore our wide range of electronics and discover why thousands of customers trust IC's Shop.
+            </p>
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="{% url 'shop:gallery' %}" class="btn btn-light btn-lg">
+                    <i class="bi bi-grid me-2"></i>
+                    Browse Products
+                </a>
+                <a href="{% url 'shop:contact' %}" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-envelope me-2"></i>
+                    Contact Us
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

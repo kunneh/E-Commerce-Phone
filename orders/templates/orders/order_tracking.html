@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Tracking - IC's Shop{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-search me-2"></i>
+                        Track Your Order
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="mb-4">
+                        <div class="input-group">
+                            <input type="text" name="order_id" class="form-control form-control-lg" 
+                                   placeholder="Enter your Order ID (e.g., ICS-20250101-0001)" 
+                                   value="{{ order_id }}" required>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search me-2"></i>
+                                Track Order
+                            </button>
+                        </div>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            You can find your Order ID in your order confirmation email
+                        </small>
+                    </form>
+                    
+                    {% if order %}
+                        <div class="alert alert-success">
+                            <h5><i class="bi bi-check-circle me-2"></i>Order Found!</h5>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>Order Information</h5>
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>Order ID:</strong></td>
+                                        <td><span class="badge bg-primary">{{ order.order_id }}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Order Date:</strong></td>
+                                        <td>{{ order.created_at|date:"F d, Y" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Customer:</strong></td>
+                                        <td>{{ order.customer_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total Amount:</strong></td>
+                                        <td><strong class="text-primary">GHS {{ order.grand_total }}</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h5>Order Status</h5>
+                                <div class="mb-3">
+                                    {% if order.status == 'pending' %}
+                                        <span class="badge bg-warning fs-6">Pending</span>
+                                    {% elif order.status == 'processing' %}
+                                        <span class="badge bg-info fs-6">Processing</span>
+                                    {% elif order.status == 'shipped' %}
+                                        <span class="badge bg-primary fs-6">Shipped</span>
+                                    {% elif order.status == 'delivered' %}
+                                        <span class="badge bg-success fs-6">Delivered</span>
+                                    {% elif order.status == 'cancelled' %}
+                                        <span class="badge bg-danger fs-6">Cancelled</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="progress mb-3" style="height: 25px;">
+                                    {% if order.status == 'pending' %}
+                                        <div class="progress-bar bg-warning" style="width: 20%">Pending</div>
+                                    {% elif order.status == 'processing' %}
+                                        <div class="progress-bar bg-info" style="width: 40%">Processing</div>
+                                    {% elif order.status == 'shipped' %}
+                                        <div class="progress-bar bg-primary" style="width: 80%">Shipped</div>
+                                    {% elif order.status == 'delivered' %}
+                                        <div class="progress-bar bg-success" style="width: 100%">Delivered</div>
+                                    {% elif order.status == 'cancelled' %}
+                                        <div class="progress-bar bg-danger" style="width: 100%">Cancelled</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="timeline">
+                                    <div class="timeline-item">
+                                        <div class="timeline-marker bg-success"></div>
+                                        <div class="timeline-content">
+                                            <h6>Order Placed</h6>
+                                            <small class="text-muted">{{ order.created_at|date:"F d, Y g:i A" }}</small>
+                                        </div>
+                                    </div>
+                                    
+                                    {% if order.status != 'pending' %}
+                                    <div class="timeline-item">
+                                        <div class="timeline-marker bg-info"></div>
+                                        <div class="timeline-content">
+                                            <h6>Processing</h6>
+                                            <small class="text-muted">Order is being prepared</small>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if order.status in 'shipped,delivered' %}
+                                    <div class="timeline-item">
+                                        <div class="timeline-marker bg-primary"></div>
+                                        <div class="timeline-content">
+                                            <h6>Shipped</h6>
+                                            <small class="text-muted">Order is on its way</small>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if order.status == 'delivered' %}
+                                    <div class="timeline-item">
+                                        <div class="timeline-marker bg-success"></div>
+                                        <div class="timeline-content">
+                                            <h6>Delivered</h6>
+                                            <small class="text-muted">Order has been delivered</small>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h5>Order Items</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th>Price</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in order.items.all %}
+                                        <tr>
+                                            <td>{{ item.product.name }}</td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>GHS {{ item.price }}</td>
+                                            <td>GHS {{ item.total }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info mt-4">
+                            <h6><i class="bi bi-info-circle me-2"></i>Need Help?</h6>
+                            <p class="mb-0">If you have any questions about your order, please contact us at:</p>
+                            <ul class="mb-0 mt-2">
+                                <li>Phone: +233 XX XXX XXXX</li>
+                                <li>Email: support@icsshop.com</li>
+                                <li>WhatsApp: +233 XX XXX XXXX</li>
+                            </ul>
+                        </div>
+                        
+                    {% elif order_id %}
+                        <div class="alert alert-warning">
+                            <h5><i class="bi bi-exclamation-triangle me-2"></i>Order Not Found</h5>
+                            <p class="mb-0">We couldn't find an order with the ID "{{ order_id }}". Please check your order ID and try again.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -35px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #dee2e6;
+}
+
+.timeline-content h6 {
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.timeline-content small {
+    color: #6c757d;
+}
+</style>
+{% endblock %} 

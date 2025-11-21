@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static cart_extras %}
+
+{% block title %}{{ product.name }} - IC's Shop{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'shop:gallery' %}">Products</a></li>
+            <li class="breadcrumb-item"><a href="#">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-md-6">
+            <div class="product-images">
+                {% if product.images.exists %}
+                    <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            {% for image in product.images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" class="d-block w-100 rounded" alt="{{ image.alt_text|default:product.name }}">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if product.images.count > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Thumbnail Navigation -->
+                    {% if product.images.count > 1 %}
+                    <div class="row mt-3">
+                        {% for image in product.images.all %}
+                        <div class="col-3">
+                            <img src="{{ image.image.url }}" class="img-thumbnail" alt="{{ image.alt_text|default:product.name }}"
+                                 data-bs-target="#productCarousel" data-bs-slide-to="{{ forloop.counter0 }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <img src="{% static 'img/no-image.png' %}" class="img-fluid rounded" alt="No image available">
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Information -->
+        <div class="col-md-6">
+            <div class="product-info">
+                <h1 class="mb-3">{{ product.name }}</h1>
+                
+                <!-- Rating and Reviews -->
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="h4 text-warning me-2">{{ product.get_stars_display }}</span>
+                        <span class="h5 text-muted">({{ product.total_reviews }} reviews)</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <a href="{% url 'reviews:product_reviews' product.slug %}" class="btn btn-outline-primary btn-sm me-2">
+                            <i class="fas fa-star"></i> View Reviews
+                        </a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'reviews:submit_review' product.slug %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-pen"></i> Write Review
+                            </a>
+                        {% else %}
+                            <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-sign-in-alt"></i> Login to Review
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Price -->
+                <div class="mb-3">
+                    <h2 class="text-primary mb-1">GHS {{ product.price }}</h2>
+                    {% if product.old_price and product.old_price > product.price %}
+                    <div class="d-flex align-items-center">
+                        <span class="text-muted text-decoration-line-through me-2">GHS {{ product.old_price }}</span>
+                        <span class="badge bg-success">{{ product.get_discount_percentage }}% OFF</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Product Details -->
+                <div class="mb-4">
+                    <h5>Product Details</h5>
+                    <ul class="list-unstyled">
+                        <li><strong>Category:</strong> {{ product.category.name }}</li>
+                        <li><strong>Condition:</strong> {{ product.get_condition_display }}</li>
+                        {% if product.brand %}<li><strong>Brand:</strong> {{ product.brand }}</li>{% endif %}
+                        {% if product.model %}<li><strong>Model:</strong> {{ product.model }}</li>{% endif %}
+                        {% if product.warranty %}<li><strong>Warranty:</strong> {{ product.warranty }}</li>{% endif %}
+                        <li><strong>Stock:</strong> 
+                            {% if product.stock > 0 %}
+                                <span class="text-success">{{ product.stock }} available</span>
+                            {% else %}
+                                <span class="text-danger">Out of stock</span>
+                            {% endif %}
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Specifications -->
+                {% if product.ram or product.storage or product.camera or product.battery %}
+                <div class="mb-4">
+                    <h5>Specifications</h5>
+                    <div class="row">
+                        {% if product.ram %}
+                        <div class="col-6 mb-2">
+                            <i class="fas fa-memory text-primary"></i> <strong>RAM:</strong> {{ product.ram }}
+                        </div>
+                        {% endif %}
+                        {% if product.storage %}
+                        <div class="col-6 mb-2">
+                            <i class="fas fa-hdd text-primary"></i> <strong>Storage:</strong> {{ product.storage }}
+                        </div>
+                        {% endif %}
+                        {% if product.camera %}
+                        <div class="col-6 mb-2">
+                            <i class="fas fa-camera text-primary"></i> <strong>Camera:</strong> {{ product.camera }}
+                        </div>
+                        {% endif %}
+                        {% if product.battery %}
+                        <div class="col-6 mb-2">
+                            <i class="fas fa-battery-full text-primary"></i> <strong>Battery:</strong> {{ product.battery }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h5>Description</h5>
+                    <p>{{ product.description }}</p>
+                </div>
+
+                <!-- Add to Cart -->
+                {% if product.stock > 0 %}
+                <div class="mb-4">
+                    <form action="{% url 'cart:cart_add' product.id %}" method="post" class="d-flex align-items-center">
+                        {% csrf_token %}
+                        <div class="input-group me-3" style="max-width: 150px;">
+                            <span class="input-group-text">Qty</span>
+                            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" />
+                        </div>
+                        {% if cart.cart|get_item:product.id %}
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-sync-alt"></i> Update Cart
+                            </button>
+                        {% else %}
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </button>
+                        {% endif %}
+                    </form>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> This product is currently out of stock.
+                </div>
+                {% endif %}
+
+                <!-- Wishlist Button -->
+                {% if user.is_authenticated %}
+                    {% with wishlist=user.wishlists.first %}
+                        {% if wishlist and product in wishlist.products.all %}
+                            <form action="{% url 'shop:remove_from_wishlist' product.id %}" method="post" class="mb-3">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="bi bi-heartbreak"></i> Remove from Wishlist
+                                </button>
+                            </form>
+                        {% else %}
+                            <form action="{% url 'shop:add_to_wishlist' product.id %}" method="post" class="mb-3">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    <i class="bi bi-heart"></i> Add to Wishlist
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endwith %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Preview -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-star"></i> Customer Reviews</h5>
+                    <a href="{% url 'reviews:product_reviews' product.slug %}" class="btn btn-light btn-sm">
+                        View All Reviews
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if product.reviews.filter.is_approved %}
+                        {% for review in product.reviews.filter.is_approved|slice:":3" %}
+                        <div class="review-preview border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">{{ review.user.get_full_name|default:review.user.username }}</h6>
+                                    <div class="text-warning mb-1">{{ review.stars_display }}</div>
+                                    <small class="text-muted">{{ review.created_at|date:"F d, Y" }}</small>
+                                </div>
+                            </div>
+                            {% if review.title %}
+                            <h6 class="fw-bold mt-2">{{ review.title }}</h6>
+                            {% endif %}
+                            <p class="mb-2">{{ review.comment|truncatewords:30 }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-star fa-2x text-muted mb-3"></i>
+                        <h6 class="text-muted">No reviews yet</h6>
+                        <p class="text-muted">Be the first to review this product!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Thumbnail navigation for product images
+document.addEventListener('DOMContentLoaded', function() {
+    const thumbnails = document.querySelectorAll('.img-thumbnail[data-bs-slide-to]');
+    thumbnails.forEach(thumbnail => {
+        thumbnail.addEventListener('click', function() {
+            const slideIndex = this.getAttribute('data-bs-slide-to');
+            const carousel = document.getElementById('productCarousel');
+            const bsCarousel = new bootstrap.Carousel(carousel);
+            bsCarousel.to(parseInt(slideIndex));
+        });
+    });
+});
+</script>
+{% endblock %} 

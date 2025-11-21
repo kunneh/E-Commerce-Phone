@@ -1,0 +1,553 @@
+{% extends 'base.html' %}
+{% load static cart_extras %}
+
+{% block title %}Product Gallery - IC'S SHOP{% endblock %}
+
+{% block content %}
+<!-- Gallery Header -->
+<div class="gallery-header bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-5 fw-bold mb-3">Product Gallery</h1>
+                <p class="lead mb-0">Discover our premium collection of electronics and gadgets</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-flex gap-2 justify-content-lg-end">
+                    <button class="btn btn-light btn-sm" id="gridView">
+                        <i class="bi bi-grid-3x3-gap"></i> Grid
+                    </button>
+                    <button class="btn btn-outline-light btn-sm" id="listView">
+                        <i class="bi bi-list"></i> List
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search Section -->
+<div class="filters-section bg-light py-4 border-bottom">
+    <div class="container">
+        <div class="row g-3">
+            <!-- Search -->
+            <div class="col-lg-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Search products...">
+                </div>
+            </div>
+            
+            <!-- Category Filter -->
+            <div class="col-lg-3">
+                <select class="form-select" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category.slug }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Condition Filter -->
+            <div class="col-lg-2">
+                <select class="form-select" id="conditionFilter">
+                    <option value="">All Conditions</option>
+                    <option value="new">Fresh in Box</option>
+                    <option value="used">Slightly Used</option>
+                    <option value="refurbished">Refurbished</option>
+                </select>
+            </div>
+            
+            <!-- Sort -->
+            <div class="col-lg-2">
+                <select class="form-select" id="sortFilter">
+                    <option value="newest">Newest First</option>
+                    <option value="price_low">Price: Low to High</option>
+                    <option value="price_high">Price: High to Low</option>
+                    <option value="rating">Highest Rated</option>
+                </select>
+            </div>
+            
+            <!-- Clear Filters -->
+            <div class="col-lg-1">
+                <button class="btn btn-outline-secondary w-100" id="clearFilters">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Container -->
+<div class="products-container py-5">
+    <div class="container">
+        <!-- Results Summary -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <p class="text-muted mb-0">
+                    Showing <span id="resultsCount">{{ fresh_products|length|add:used_products|length }}</span> products
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" name="viewMode" id="gridMode" checked>
+                    <label class="btn btn-outline-primary btn-sm" for="gridMode">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                    </label>
+                    
+                    <input type="radio" class="btn-check" name="viewMode" id="listMode">
+                    <label class="btn btn-outline-primary btn-sm" for="listMode">
+                        <i class="bi bi-list"></i>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fresh in Box Section -->
+        {% if fresh_products %}
+        <div class="section-header mb-4">
+            <div class="d-flex align-items-center">
+                <div class="section-icon me-3">
+                    <i class="bi bi-box-seam text-success fs-1"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-1">Fresh in Box</h2>
+                    <p class="text-muted mb-0">Brand new products with full warranty</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4 mb-5" id="freshProducts">
+            {% for product in fresh_products %}
+            <div class="col product-item" data-category="{{ product.category.slug }}" data-condition="{{ product.condition }}">
+                <div class="product-card card h-100 border-0 shadow-sm">
+                    <!-- Product Image -->
+                    <div class="product-image-container position-relative">
+                        {% if product.main_image %}
+                        <img src="{{ product.main_image.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="{% static 'img/no-image.png' %}" class="card-img-top" alt="No image">
+                        {% endif %}
+                        
+                        <!-- Product Badges -->
+                        <div class="product-badges position-absolute top-0 start-0 p-2">
+                            <span class="badge bg-success">Fresh</span>
+                            {% if product.featured %}
+                            <span class="badge bg-warning text-dark">Featured</span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Quick Actions Overlay -->
+                        <div class="product-overlay">
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'shop:product_detail' product.slug %}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <button class="btn btn-light btn-sm quick-add" data-product-id="{{ product.id }}">
+                                    <i class="bi bi-cart-plus"></i>
+                                </button>
+                                <button class="btn btn-light btn-sm wishlist-btn">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Info -->
+                    <div class="card-body d-flex flex-column">
+                        <!-- Category -->
+                        <small class="text-muted mb-1">{{ product.category.name }}</small>
+                        
+                        <!-- Product Title -->
+                        <h6 class="card-title fw-bold mb-2">
+                            <a href="{% url 'shop:product_detail' product.slug %}" class="text-decoration-none text-dark">
+                                {{ product.name|truncatechars:40 }}
+                            </a>
+                        </h6>
+                        
+                        <!-- Rating -->
+                        <div class="mb-2">
+                            <span class="text-warning">{{ product.get_stars_display }}</span>
+                            <small class="text-muted">({{ product.total_reviews }})</small>
+                        </div>
+                        
+                        <!-- Specifications -->
+                        {% if product.ram or product.storage or product.camera or product.battery %}
+                        <div class="specs-preview mb-3">
+                            <div class="row g-1">
+                                {% if product.ram %}
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-memory me-1"></i>{{ product.ram }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                                {% if product.storage %}
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-hdd me-1"></i>{{ product.storage }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                                {% if product.camera %}
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-camera me-1"></i>{{ product.camera|truncatechars:15 }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                                {% if product.battery %}
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-battery-full me-1"></i>{{ product.battery }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Price -->
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div>
+                                    <span class="h5 fw-bold text-primary mb-0">GHS {{ product.price }}</span>
+                                    {% if product.old_price and product.old_price > product.price %}
+                                    <small class="text-muted text-decoration-line-through d-block">GHS {{ product.old_price }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="stock-status">
+                                    {% if product.stock > 0 %}
+                                    <span class="badge bg-success">In Stock</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                {% if product.stock > 0 %}
+                                <form action="{% url 'cart:cart_add' product.id %}" method="post" class="d-grid">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    {% if cart.cart|get_item:product.id %}
+                                    <button type="submit" class="btn btn-warning btn-sm">
+                                        <i class="bi bi-cart-check me-1"></i>Update Cart
+                                    </button>
+                                    {% else %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                    </button>
+                                    {% endif %}
+                                </form>
+                                {% else %}
+                                <button class="btn btn-secondary btn-sm" disabled>
+                                    <i class="bi bi-x-circle me-1"></i>Out of Stock
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Used Products Section -->
+        {% if used_products %}
+        <div class="section-header mb-4">
+            <div class="d-flex align-items-center">
+                <div class="section-icon me-3">
+                    <i class="bi bi-arrow-clockwise text-warning fs-1"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-1">Slightly Used</h2>
+                    <p class="text-muted mb-0">Quality pre-owned products at great prices</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4" id="usedProducts">
+            {% for product in used_products %}
+            <div class="col product-item" data-category="{{ product.category.slug }}" data-condition="{{ product.condition }}">
+                <div class="product-card card h-100 border-0 shadow-sm">
+                    <!-- Product Image -->
+                    <div class="product-image-container position-relative">
+                        {% if product.main_image %}
+                        <img src="{{ product.main_image.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="{% static 'img/no-image.png' %}" class="card-img-top" alt="No image">
+                        {% endif %}
+                        
+                        <!-- Product Badges -->
+                        <div class="product-badges position-absolute top-0 start-0 p-2">
+                            <span class="badge bg-warning text-dark">Used</span>
+                            {% if product.featured %}
+                            <span class="badge bg-warning text-dark">Featured</span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Quick Actions Overlay -->
+                        <div class="product-overlay">
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'shop:product_detail' product.slug %}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <button class="btn btn-light btn-sm quick-add" data-product-id="{{ product.id }}">
+                                    <i class="bi bi-cart-plus"></i>
+                                </button>
+                                <button class="btn btn-light btn-sm wishlist-btn">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Info -->
+                    <div class="card-body d-flex flex-column">
+                        <!-- Category -->
+                        <small class="text-muted mb-1">{{ product.category.name }}</small>
+                        
+                        <!-- Product Title -->
+                        <h6 class="card-title fw-bold mb-2">
+                            <a href="{% url 'shop:product_detail' product.slug %}" class="text-decoration-none text-dark">
+                                {{ product.name|truncatechars:40 }}
+                            </a>
+                        </h6>
+                        
+                        <!-- Rating -->
+                        <div class="mb-2">
+                            <span class="text-warning">{{ product.get_stars_display }}</span>
+                            <small class="text-muted">({{ product.total_reviews }})</small>
+                        </div>
+                        
+                        <!-- Specifications -->
+                        {% if product.ram or product.storage or product.camera or product.battery %}
+                        <div class="specs-preview mb-3">
+                            <div class="row g-1">
+                                {% if product.ram %}
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-memory me-1"></i>{{ product.ram }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                                {% if product.storage %}
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-hdd me-1"></i>{{ product.storage }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                                {% if product.camera %}
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-camera me-1"></i>{{ product.camera|truncatechars:15 }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                                {% if product.battery %}
+                                <div class="col-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-battery-full me-1"></i>{{ product.battery }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Price -->
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div>
+                                    <span class="h5 fw-bold text-primary mb-0">GHS {{ product.price }}</span>
+                                    {% if product.old_price and product.old_price > product.price %}
+                                    <small class="text-muted text-decoration-line-through d-block">GHS {{ product.old_price }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="stock-status">
+                                    {% if product.stock > 0 %}
+                                    <span class="badge bg-success">In Stock</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                {% if product.stock > 0 %}
+                                <form action="{% url 'cart:cart_add' product.id %}" method="post" class="d-grid">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    {% if cart.cart|get_item:product.id %}
+                                    <button type="submit" class="btn btn-warning btn-sm">
+                                        <i class="bi bi-cart-check me-1"></i>Update Cart
+                                    </button>
+                                    {% else %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                    </button>
+                                    {% endif %}
+                                </form>
+                                {% else %}
+                                <button class="btn btn-secondary btn-sm" disabled>
+                                    <i class="bi bi-x-circle me-1"></i>Out of Stock
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- No Products Message -->
+        {% if not fresh_products and not used_products %}
+        <div class="text-center py-5">
+            <div class="empty-state">
+                <i class="bi bi-box-seam text-muted" style="font-size: 4rem;"></i>
+                <h3 class="mt-3 mb-2">No Products Found</h3>
+                <p class="text-muted mb-4">Try adjusting your filters or search terms</p>
+                <button class="btn btn-primary" id="resetFilters">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Reset Filters
+                </button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Load More Section -->
+{% if fresh_products.has_next or used_products.has_next %}
+<div class="load-more-section py-4 bg-light">
+    <div class="container text-center">
+        <button class="btn btn-outline-primary btn-lg" id="loadMore">
+            <i class="bi bi-arrow-down-circle me-2"></i>Load More Products
+        </button>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // View mode toggle
+    const gridMode = document.getElementById('gridMode');
+    const listMode = document.getElementById('listMode');
+    const productsContainer = document.querySelector('.products-container');
+    
+    gridMode.addEventListener('change', function() {
+        productsContainer.classList.remove('list-view');
+        productsContainer.classList.add('grid-view');
+    });
+    
+    listMode.addEventListener('change', function() {
+        productsContainer.classList.remove('grid-view');
+        productsContainer.classList.add('list-view');
+    });
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchInput');
+    const productItems = document.querySelectorAll('.product-item');
+    
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        
+        productItems.forEach(item => {
+            const productName = item.querySelector('.card-title').textContent.toLowerCase();
+            const productDesc = item.querySelector('.card-text')?.textContent.toLowerCase() || '';
+            
+            if (productName.includes(searchTerm) || productDesc.includes(searchTerm)) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        updateResultsCount();
+    });
+    
+    // Filter functionality
+    const categoryFilter = document.getElementById('categoryFilter');
+    const conditionFilter = document.getElementById('conditionFilter');
+    
+    function applyFilters() {
+        const selectedCategory = categoryFilter.value;
+        const selectedCondition = conditionFilter.value;
+        
+        productItems.forEach(item => {
+            const category = item.dataset.category;
+            const condition = item.dataset.condition;
+            
+            const categoryMatch = !selectedCategory || category === selectedCategory;
+            const conditionMatch = !selectedCondition || condition === selectedCondition;
+            
+            if (categoryMatch && conditionMatch) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        updateResultsCount();
+    }
+    
+    categoryFilter.addEventListener('change', applyFilters);
+    conditionFilter.addEventListener('change', applyFilters);
+    
+    // Clear filters
+    document.getElementById('clearFilters').addEventListener('click', function() {
+        searchInput.value = '';
+        categoryFilter.value = '';
+        conditionFilter.value = '';
+        
+        productItems.forEach(item => {
+            item.style.display = 'block';
+        });
+        
+        updateResultsCount();
+    });
+    
+    // Update results count
+    function updateResultsCount() {
+        const visibleItems = document.querySelectorAll('.product-item[style*="block"], .product-item:not([style*="none"])');
+        document.getElementById('resultsCount').textContent = visibleItems.length;
+    }
+    
+    // Quick add to cart
+    document.querySelectorAll('.quick-add').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.dataset.productId;
+            // Add AJAX call to add to cart
+            console.log('Quick add product:', productId);
+        });
+    });
+    
+    // Wishlist functionality
+    document.querySelectorAll('.wishlist-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            this.classList.toggle('active');
+            const icon = this.querySelector('i');
+            if (this.classList.contains('active')) {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill');
+                icon.style.color = '#dc3545';
+            } else {
+                icon.classList.remove('bi-heart-fill');
+                icon.classList.add('bi-heart');
+                icon.style.color = '';
+            }
+        });
+    });
+});
+</script>
+{% endblock %} 

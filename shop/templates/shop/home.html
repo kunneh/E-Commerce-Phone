@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome to IC'S SHOP - Premium Electronics in Ghana{% endblock %}
+
+{% block content %}
+<!-- Advanced Hero Slider -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<div class="container py-4">
+    <div class="swiper hero-swiper">
+        <div class="swiper-wrapper">
+            {% for product in slider_products %}
+            <div class="swiper-slide position-relative">
+                <div class="row align-items-center">
+                    <div class="col-lg-6 order-lg-2 text-center">
+                        {% if product.main_image %}
+                            <img src="{{ product.main_image.image.url }}" class="img-fluid rounded-3 shadow-lg hero-img" alt="{{ product.name }}">
+                        {% else %}
+                            <img src="{% static 'img/no-image.png' %}" class="img-fluid rounded-3 shadow-lg hero-img" alt="{{ product.name }}">
+                        {% endif %}
+                    </div>
+                    <div class="col-lg-6 order-lg-1 d-flex flex-column justify-content-center">
+                        {% if product.promo_text %}
+                            <div class="alert alert-warning fw-bold mb-2">{{ product.promo_text }}</div>
+                        {% endif %}
+                        <h2 class="display-5 fw-bold mb-3">{{ product.name }}</h2>
+                        <p class="lead mb-3">{{ product.description|truncatechars:120 }}</p>
+                        <a href="{% url 'shop:product_detail' product.slug %}" class="btn btn-primary btn-lg mt-2">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <!-- Swiper navigation -->
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-pagination"></div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  var swiper = new Swiper('.hero-swiper', {
+    loop: true,
+    autoplay: { delay: 4000, disableOnInteraction: false },
+    pagination: { el: '.swiper-pagination', clickable: true },
+    navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+    effect: 'slide',
+  });
+</script>
+
+<!-- Stats Section -->
+<div class="stats-section py-5 bg-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="stat-card bg-white p-4 rounded-3 shadow-sm">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-box-seam text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h3 class="text-primary fw-bold mb-2">{{ stats.total_products }}+</h3>
+                    <p class="text-muted mb-0">Products Available</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card bg-white p-4 rounded-3 shadow-sm">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-tags text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h3 class="text-success fw-bold mb-2">{{ stats.total_categories }}</h3>
+                    <p class="text-muted mb-0">Categories</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card bg-white p-4 rounded-3 shadow-sm">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-star text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h3 class="text-warning fw-bold mb-2">4.8★</h3>
+                    <p class="text-muted mb-0">Customer Rating</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card bg-white p-4 rounded-3 shadow-sm">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-truck text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h3 class="text-info fw-bold mb-2">24h</h3>
+                    <p class="text-muted mb-0">Fast Delivery</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Products -->
+<div class="featured-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Featured Products</h2>
+            <p class="text-muted">Handpicked premium electronics for you</p>
+        </div>
+        
+        {% if featured_products %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            {% for product in featured_products %}
+            <div class="col">
+                <div class="product-card card h-100 border-0 shadow-sm">
+                    <div class="product-image-container">
+                        {% if product.main_image %}
+                        <img src="{{ product.main_image.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="{% static 'img/no-image.png' %}" class="card-img-top" alt="No image">
+                        {% endif %}
+                        <div class="product-overlay">
+                            <a href="{% url 'shop:product_detail' product.slug %}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-eye me-1"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title fw-bold">{{ product.name|truncatechars:40 }}</h6>
+                        <div class="mb-2">
+                            <span class="text-warning">{{ product.get_stars_display }}</span>
+                            <small class="text-muted">({{ product.total_reviews }})</small>
+                        </div>
+                        <div class="mt-auto">
+                            <p class="fw-bold text-primary mb-2">GHS {{ product.price }}</p>
+                            <form action="{% url 'cart:cart_add' product.id %}" method="post" class="d-grid">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'shop:gallery' %}" class="btn btn-primary btn-lg">
+                View All Products <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+        {% else %}
+        <div class="text-center">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                No featured products at the moment. 
+                <a href="{% url 'shop:gallery' %}" class="alert-link">Browse all products</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Categories Section -->
+<div class="categories-section py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Shop by Category</h2>
+            <p class="text-muted">Find exactly what you're looking for</p>
+        </div>
+        
+        <div class="row row-cols-2 row-cols-md-4 g-4">
+            {% for category in categories %}
+            <div class="col">
+                <a href="{% url 'shop:category_list' category.slug %}" class="text-decoration-none">
+                    <div class="category-card card h-100 border-0 shadow-sm text-center">
+                        {% if category.image %}
+                        <img src="{{ category.image.url }}" class="card-img-top" alt="{{ category.name }}">
+                        {% else %}
+                        <div class="category-placeholder bg-primary text-white d-flex align-items-center justify-content-center" style="height: 150px;">
+                            <i class="bi bi-grid-3x3-gap" style="font-size: 3rem;"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title fw-bold text-dark">{{ category.name }}</h6>
+                            <small class="text-muted">{{ category.products.count }} products</small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Why Choose Us Section -->
+<div class="why-choose-us py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Why Choose IC'S SHOP?</h2>
+            <p class="text-muted">We're committed to providing the best shopping experience</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-shield-check text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Authentic Products</h5>
+                    <p class="text-muted">All our products are genuine and come with manufacturer warranty</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-truck text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Fast Delivery</h5>
+                    <p class="text-muted">Quick and reliable delivery across Ghana</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-headset text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">24/7 Support</h5>
+                    <p class="text-muted">Our customer support team is always here to help you</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-arrow-clockwise text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Easy Returns</h5>
+                    <p class="text-muted">Hassle-free returns and exchanges within 14 days</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

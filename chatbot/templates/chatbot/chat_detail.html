@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chat Session - IC's Shop{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-chat-dots me-2"></i>
+                        Chat Session Details
+                    </h4>
+                    <a href="{% url 'chatbot:chat_history' %}" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to History
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Session Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Session Information</h6>
+                            <p><strong>Session ID:</strong> <code>{{ session.session_id }}</code></p>
+                            <p><strong>Started:</strong> {{ session.created_at|date:"F d, Y g:i A" }}</p>
+                            <p><strong>Last Activity:</strong> {{ session.updated_at|date:"F d, Y g:i A" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Status</h6>
+                            {% if session.is_active %}
+                                <span class="badge bg-success fs-6">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6">Closed</span>
+                            {% endif %}
+                            <p class="mt-2"><strong>Total Messages:</strong> {{ messages.count }}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Messages -->
+                    <div class="chat-container" style="max-height: 500px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 8px; padding: 1rem;">
+                        {% for message in messages %}
+                        <div class="message mb-3 {% if message.message_type == 'user' %}text-end{% endif %}">
+                            <div class="d-inline-block p-3 rounded {% if message.message_type == 'user' %}bg-primary text-white{% else %}bg-light{% endif %}" style="max-width: 70%;">
+                                <div class="message-content">
+                                    {{ message.content|linebreaks }}
+                                </div>
+                                <small class="{% if message.message_type == 'user' %}text-white-50{% else %}text-muted{% endif %}">
+                                    {{ message.timestamp|date:"g:i A" }}
+                                    {% if message.message_type == 'bot' %}
+                                        <i class="bi bi-robot ms-1"></i>
+                                    {% else %}
+                                        <i class="bi bi-person ms-1"></i>
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-chat-dots display-4"></i>
+                            <p class="mt-2">No messages in this session</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Continue Chat Button -->
+                    {% if session.is_active %}
+                    <div class="text-center mt-4">
+                        <a href="{% url 'chatbot:chatbot' %}" class="btn btn-primary">
+                            <i class="bi bi-chat me-2"></i>
+                            Continue This Chat
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-container {
+    background: #f8f9fa;
+}
+
+.message .bg-light {
+    background: white !important;
+    border: 1px solid #dee2e6;
+}
+
+.message .bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+</style>
+{% endblock %} 
